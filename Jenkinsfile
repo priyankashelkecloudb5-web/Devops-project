@@ -11,12 +11,14 @@ pipeline {
             }
         }
 
-        
-stage('Build Docker Image') {
+        stage('Build Docker Image') {
     steps {
-        sh "docker build -t devops-project:${BUILD_NUMBER} ."
+        script {
+            sh "docker build -t devops-project:${BUILD_NUMBER} ."
+        }
     }
 }
+
 
         }
         stage('Stop Old Container') {

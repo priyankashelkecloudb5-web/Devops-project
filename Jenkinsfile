@@ -12,15 +12,11 @@ pipeline {
         }
 
         stage('Build Docker Image') {
-    steps {
-        script {
-            sh "docker build -t devops-project:${BUILD_NUMBER} ."
+            steps {
+                sh 'docker build -t devops-project:${BUILD_NUMBER} .'
+            }
         }
-    }
-}
 
-
-        }
         stage('Stop Old Container') {
             steps {
                 sh 'docker rm -f devops-app || true'
@@ -41,6 +37,7 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 sh 'docker ps'
+                sh 'curl -f http://localhost:8081'
                 echo 'Application deployed successfully!'
             }
         }
@@ -56,3 +53,4 @@ pipeline {
         }
     }
 }
+

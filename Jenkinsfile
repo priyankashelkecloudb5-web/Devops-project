@@ -17,6 +17,28 @@ pipeline {
             }
         }
 
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+
+                        docker tag devops-project:${BUILD_NUMBER} "$DOCKERHUB_USER/devops-project:${BUILD_NUMBER}"
+                        docker tag devops-project:${BUILD_NUMBER} "$DOCKERHUB_USER/devops-project:latest"
+
+                        docker push "$DOCKERHUB_USER/devops-project:${BUILD_NUMBER}"
+                        docker push "$DOCKERHUB_USER/devops-project:latest"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
         stage('Stop Old Container') {
             steps {
                 sh 'docker rm -f devops-app || true'
@@ -26,10 +48,10 @@ pipeline {
         stage('Deploy Application') {
             steps {
                 sh '''
-                docker run -d \
-                --name devops-app \
-                -p 8081:80 \
-                devops-project:${BUILD_NUMBER}
+                    docker run -d \
+                    --name devops-app \
+                    -p 8081:80 \
+                    devops-project:${BUILD_NUMBER}
                 '''
             }
         }
@@ -53,4 +75,3 @@ pipeline {
         }
     }
 }
-

@@ -18,7 +18,11 @@ pipeline {
                 }
             }
         }
-
+stage('Build Docker Image') {
+    steps {
+        sh 'docker build -t devops-project:${BUILD_NUMBER} -f Dockerfile app'
+    }
+}
         stage('Stop Old Container') {
             steps {
                 sh 'docker rm -f devops-app || true'
